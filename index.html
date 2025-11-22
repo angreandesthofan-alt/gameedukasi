@@ -1,379 +1,104 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Game Matematika SMP - Latihan & Tantangan</title>
-  <style>
-    :root{--bg:#0f172a;--card:#0b1220;--accent:#06b6d4;--muted:#94a3b8;--success:#10b981;--danger:#ef4444}
-    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial}
-    body{background:linear-gradient(180deg,#071026 0%,#071022 60%),var(--bg);color:#e6eef6;display:flex;align-items:center;justify-content:center;padding:24px}
-    .container{width:100%;max-width:960px}
-    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-    h1{font-size:20px;margin:0}
-    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
-    .controls{display:flex;gap:8px;flex-wrap:wrap}
-    select,input[type=number]{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px;border-radius:8px;color:inherit}
-    button{background:var(--accent);border:none;padding:8px 12px;border-radius:10px;color:#06202a;font-weight:600;cursor:pointer}
-    .board{display:grid;grid-template-columns:1fr 320px;gap:16px;margin-top:16px}
-    .main{padding:14px}
-    .panel{padding:12px;border-radius:10px;background:rgba(255,255,255,0.02)}
-    .question{font-size:22px;margin:8px 0}
-    .choices{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-    .choice{background:rgba(255,255,255,0.03);padding:10px;border-radius:10px;border:1px solid transparent;cursor:pointer}
-    .choice:hover{transform:translateY(-2px)}
-    .meta{display:flex;justify-content:space-between;gap:8px;align-items:center}
-    .small{font-size:13px;color:var(--muted)}
-    .right{display:flex;flex-direction:column;gap:8px}
-    .progress{height:10px;background:rgba(255,255,255,0.03);border-radius:10px;overflow:hidden}
-    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#60a5fa);width:0%}
-    .stats{display:flex;flex-direction:column;gap:6px}
-    .stat{display:flex;justify-content:space-between}
-    .explain{margin-top:8px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.01);font-size:14px}
-    footer{margin-top:14px;text-align:center;color:var(--muted);font-size:13px}
-    @media (max-width:880px){.board{grid-template-columns:1fr;}.right{order:2}}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Matematika SMP</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f3f3;
+            padding: 20px;
+        }
+        #game-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 400px;
+            margin: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+        }
+        .option {
+            background: #007bff;
+            color: white;
+        }
+        .option:hover {
+            background: #0056b3;
+        }
+        #result {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Game Matematika SMP — Latihan & Tantangan</h1>
-        <div class="small">Tingkat: <span id="levelLabel">Mudah</span> • Waktu: <span id="timerLabel">--:--</span></div>
-      </div>
-      <div class="controls">
-        <label class="small">Topik
-          <select id="topicSelect">
-            <option value="arithmetic">Aritmatika (Penjumlahan, Pengurangan...)</option>
-            <option value="fraction">Pecahan</option>
-            <option value="algebra">Aljabar sederhana</option>
-            <option value="geometry">Geometri (luas, keliling)</option>
-          </select>
-        </label>
-        <label class="small">Level
-          <select id="levelSelect">
-            <option value="easy">Mudah</option>
-            <option value="medium">Sedang</option>
-            <option value="hard">Sulit</option>
-          </select>
-        </label>
-        <button id="startBtn">Mulai Game</button>
-      </div>
-    </header>
 
-    <div class="board">
-      <div class="main card">
-        <div class="panel">
-          <div class="meta">
-            <div class="small">Soal <strong id="qIndex">0</strong> / <strong id="qTotal">10</strong></div>
-            <div class="small">Skor: <strong id="score">0</strong></div>
-          </div>
+<div id="game-container">
+    <h2>Game Matematika SMP</h2>
+    <p id="question">Loading...</p>
 
-          <div class="question" id="questionArea">Tekan "Mulai Game" untuk memulai.</div>
+    <div id="options"></div>
 
-          <div class="choices" id="choices"></div>
+    <p id="result"></p>
+</div>
 
-          <div class="explain" id="explain" aria-live="polite"></div>
-        </div>
+<script>
+    function generateQuestion() {
+        let a = Math.floor(Math.random() * 10) + 1;
+        let b = Math.floor(Math.random() * 10) + 1;
 
-        <div style="display:flex;gap:8px;margin-top:12px">
-          <button id="skipBtn">Lewati (Kurangi 1 poin)</button>
-          <button id="hintBtn">Petunjuk (-0.5 poin)</button>
-        </div>
-      </div>
+        let questionText = `Berapakah ${a} + ${b}?`;
+        let correct = a + b;
 
-      <aside class="right">
-        <div class="card panel">
-          <div class="small">Progress</div>
-          <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
-          <div class="stats">
-            <div class="stat"><div class="small">Benar</div><div id="correctCount">0</div></div>
-            <div class="stat"><div class="small">Salah</div><div id="wrongCount">0</div></div>
-            <div class="stat"><div class="small">Level</div><div id="levelDisplay">Mudah</div></div>
-          </div>
-        </div>
+        document.getElementById("question").innerText = questionText;
 
-        <div class="card panel">
-          <div class="small">Pengaturan Waktu</div>
-          <div style="display:flex;gap:8px;margin-top:8px">
-            <label class="small">Durasi (detik)
-              <input id="timeLimit" type="number" min="30" max="600" value="180">
-            </label>
-            <button id="resetScore">Reset Skor</button>
-          </div>
-          <div style="margin-top:10px" class="small">Highscore: <strong id="highscore">0</strong></div>
-        </div>
+        let optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
 
-        <div class="card panel small">
-          Petunjuk singkat:
-          <ul>
-            <li>Soal dibuat acak sesuai topik dan level.</li>
-            <li>Kamu bisa lewati soal tetapi akan mengurangi poin.</li>
-            <li>Gunakan petunjuk untuk membantu — poin akan berkurang.</li>
-          </ul>
-        </div>
-      </aside>
-    </div>
+        // buat 4 opsi
+        let answers = [
+            correct,
+            correct + 1,
+            correct - 1,
+            correct + 2
+        ];
 
-    <footer class="small">Dibuat untuk SMP — Latihan cepat & menyenangkan. Simpan dokumen ini sebagai <code>index.html</code> lalu buka di browser.</footer>
-  </div>
+        // acak urutan jawaban
+        answers.sort(() => Math.random() - 0.5);
 
-  <script>
-    // State
-    const state = {
-      topic: 'arithmetic', level: 'easy', total: 10, index: 0, score: 0, correct:0, wrong:0, timeLeft:180, timerId:null, highscore:0
+        answers.forEach(answer => {
+            let btn = document.createElement("button");
+            btn.className = "option";
+            btn.innerText = answer;
+            btn.onclick = () => checkAnswer(answer, correct);
+            optionsDiv.appendChild(btn);
+        });
     }
 
-    // DOM
-    const topicSelect = document.getElementById('topicSelect')
-    const levelSelect = document.getElementById('levelSelect')
-    const startBtn = document.getElementById('startBtn')
-    const questionArea = document.getElementById('questionArea')
-    const choicesArea = document.getElementById('choices')
-    const qIndex = document.getElementById('qIndex')
-    const qTotal = document.getElementById('qTotal')
-    const scoreEl = document.getElementById('score')
-    const explainEl = document.getElementById('explain')
-    const progressBar = document.getElementById('progressBar')
-    const correctCount = document.getElementById('correctCount')
-    const wrongCount = document.getElementById('wrongCount')
-    const levelDisplay = document.getElementById('levelDisplay')
-    const timerLabel = document.getElementById('timerLabel')
-    const timeLimitInput = document.getElementById('timeLimit')
-    const skipBtn = document.getElementById('skipBtn')
-    const hintBtn = document.getElementById('hintBtn')
-    const highscoreEl = document.getElementById('highscore')
-    const resetScore = document.getElementById('resetScore')
-    const levelLabel = document.getElementById('levelLabel')
-
-    // Utils: random int
-    const rnd = (a,b)=> Math.floor(Math.random()*(b-a+1))+a
-
-    // Save / load highscore
-    function loadHighscore(){ const v = localStorage.getItem('math-game-high'); state.highscore = v?parseInt(v,10):0; highscoreEl.textContent = state.highscore }
-    function saveHighscore(){ if(state.score>state.highscore){ state.highscore=state.score; localStorage.setItem('math-game-high',state.highscore); highscoreEl.textContent = state.highscore }}
-
-    // Generate question bank dynamically
-    function generateQuestion(topic,level){
-      if(topic==='arithmetic') return genArithmetic(level)
-      if(topic==='fraction') return genFraction(level)
-      if(topic==='algebra') return genAlgebra(level)
-      if(topic==='geometry') return genGeometry(level)
-      return genArithmetic(level)
-    }
-
-    function genArithmetic(level){
-      let a,b,op,ans,text,explain
-      const ops = ['+','-','x','÷']
-      op = ops[rnd(0,ops.length-1)]
-      const range = level==='easy'? [1,20] : level==='medium'? [10,80]:[50,300]
-      a=rnd(range[0],range[1]); b=rnd(range[0],Math.max(range[0]+1,range[1]))
-      if(op==='÷'){ // ensure divisible for easier
-        const mul = a*b
-        text = `${mul} ÷ ${a}`
-        ans = b
-        explain = `${mul} dibagi ${a} = ${b}`
-      } else if(op==='x'){
-        ans = a*b; text = `${a} × ${b}`; explain = `${a}×${b} = ${ans}`
-      } else if(op==='+'){ ans = a+b; text = `${a} + ${b}`; explain=`${a}+${b} = ${ans}` }
-      else { ans = a-b; text = `${a} - ${b}`; explain=`${a}-${b} = ${ans}` }
-      return {text,answer:ans,explain}
-    }
-
-    function genFraction(level){
-      // simple compare or add/sub with common denom
-      if(level==='easy'){
-        const a=rnd(1,5), b=rnd(2,6), c=rnd(1,5), d=b
-        const ansNum = a+c, ansDen=b
-        return {text:`${a}/${b} + ${c}/${d}`, answer:`${ansNum}/${ansDen}`, explain:`${a}/${b} + ${c}/${d} = ${ansNum}/${ansDen}`}
-      } else if(level==='medium'){
-        const a=rnd(1,8), b=rnd(2,9), c=rnd(1,8), d=rnd(2,9)
-        const common=b*d; const val = (a*d)+(c*b)
-        return {text:`${a}/${b} + ${c}/${d}`, answer:`${val}/${common}`, explain:`${a}/${b} + ${c}/${d} = ${val}/${common} (belum disederhanakan)`}
-      } else {
-        // simplify result
-        const a=rnd(2,9), b=rnd(2,9), c=rnd(1,9), d=rnd(2,10)
-        const num=(a*d)-(c*b), den=b*d
-        return {text:`${a}/${b} - ${c}/${d}`, answer:`${num}/${den}`, explain:`${a}/${b} - ${c}/${d} = ${num}/${den}`}
-      }
-    }
-
-    function genAlgebra(level){
-      if(level==='easy'){
-        const x=rnd(1,10), m=rnd(1,9), c=rnd(0,9)
-        const result = m*x + c
-        return {text:`Jika x = ${x}, hitung ${m}x + ${c}`, answer:result, explain:`${m}×${x} + ${c} = ${result}`}
-      } else if(level==='medium'){
-        const a=rnd(1,9), b=rnd(1,9), c=rnd(1,20)
-        // linear equation ax + b = c
-        const x = (c - b)/a
-        return {text:`Tentukan x dari ${a}x + ${b} = ${c}`, answer:x, explain:`${a}x = ${c}-${b} => x = ${x}`}
-      } else {
-        // solve simple two-step
-        const a=rnd(1,5), b=rnd(1,12), c=rnd(1,20)
-        const x = (c - b)/a
-        return {text:`Selesaikan ${a}x + ${b} = ${c}`, answer:x, explain:`x = (${c}-${b})/${a} = ${x}`}
-      }
-    }
-
-    function genGeometry(level){
-      if(level==='easy'){
-        const s = rnd(3,12)
-        return {text:`Keliling persegi dengan sisi ${s} cm. Berapa cm?`, answer:4*s, explain:`Keliling = 4 × sisi = ${4*s} cm`}
-      } else if(level==='medium'){
-        const l=rnd(3,12), w=rnd(2,10)
-        return {text:`Luas persegi panjang ${l} cm × ${w} cm. Berapa cm²?`, answer:l*w, explain:`Luas = panjang × lebar = ${l*w} cm²`}
-      } else {
-        const r=rnd(3,10)
-        return {text:`Luas lingkaran dengan jari-jari ${r} cm (gunakan π ≈ 3.14). Berapa cm²?`, answer:parseFloat((3.14*r*r).toFixed(2)), explain:`Luas = πr² ≈ 3.14 × ${r}² = ${(3.14*r*r).toFixed(2)} cm²`}
-      }
-    }
-
-    // Create multiple choice variants
-    function makeChoices(correct,topic){
-      const choices = new Set()
-      choices.add(String(correct))
-      while(choices.size<4){
-        let delta
-        if(typeof correct === 'number'){
-          delta = Math.max(1,Math.round(Math.abs(correct)*0.2))
-          const cand = correct + rnd(-delta*3, delta*3)
-          choices.add(String(cand))
+    function checkAnswer(selected, correct) {
+        let result = document.getElementById("result");
+        if (selected === correct) {
+            result.innerText = "Benar! 😄";
+            result.style.color = "green";
         } else {
-          // fraction strings or others
-          const cand = String(correct) + (Math.random()<0.5?"":" ")
-          choices.add(cand)
+            result.innerText = "Salah! Jawaban yang benar: " + correct;
+            result.style.color = "red";
         }
-      }
-      const arr = Array.from(choices)
-      // shuffle
-      for(let i=arr.length-1;i>0;i--){const j=rnd(0,i);[arr[i],arr[j]]=[arr[j],arr[i]]}
-      return arr
+
+        setTimeout(generateQuestion, 1200);
     }
 
-    // UI render
-    function renderQuestion(q){
-      qIndex.textContent = state.index+1
-      qTotal.textContent = state.total
-      questionArea.textContent = q.text
-      explainEl.textContent = ''
-      choicesArea.innerHTML = ''
-      const opts = makeChoices(q.answer, state.topic)
-      opts.forEach(opt=>{
-        const b = document.createElement('button')
-        b.className='choice'
-        b.tabIndex=0
-        b.textContent = opt
-        b.addEventListener('click', ()=> handleAnswer(opt, q))
-        choicesArea.appendChild(b)
-      })
-      updateProgress()
-    }
+    generateQuestion();
+</script>
 
-    function updateProgress(){
-      const pct = Math.round(((state.index)/state.total)*100)
-      progressBar.style.width = pct + '%'
-      correctCount.textContent = state.correct
-      wrongCount.textContent = state.wrong
-      scoreEl.textContent = state.score
-      levelDisplay.textContent = state.level
-      levelLabel.textContent = state.level==='easy'? 'Mudah' : state.level==='medium'? 'Sedang' : 'Sulit'
-    }
-
-    // Answer handler
-    function handleAnswer(selected, question){
-      const correct = String(question.answer)
-      if(selected === correct){
-        state.score += 10
-        state.correct +=1
-        explainEl.textContent = 'Benar! ' + question.explain
-      } else {
-        state.score -= 5
-        state.wrong +=1
-        explainEl.textContent = `Salah. Jawaban benar: ${correct}. ${question.explain}`
-      }
-      disableChoices()
-      saveHighscore()
-      // next after short delay
-      setTimeout(()=> nextQuestion(), 900)
-      updateProgress()
-    }
-
-    function disableChoices(){
-      Array.from(choicesArea.children).forEach(b=> b.disabled=true)
-    }
-
-    function nextQuestion(){
-      state.index +=1
-      if(state.index>=state.total){ endGame(); return }
-      const q = generateQuestion(state.topic, state.level)
-      state.current = q
-      renderQuestion(q)
-    }
-
-    function endGame(){
-      clearInterval(state.timerId)
-      questionArea.textContent = `Selesai! Skor akhir: ${state.score}`
-      choicesArea.innerHTML = ''
-      explainEl.textContent = `Benar: ${state.correct} • Salah: ${state.wrong}`
-      saveHighscore()
-    }
-
-    // Timer
-    function startTimer(){
-      state.timeLeft = parseInt(timeLimitInput.value,10) || 180
-      timerLabel.textContent = formatTime(state.timeLeft)
-      clearInterval(state.timerId)
-      state.timerId = setInterval(()=>{
-        state.timeLeft -=1
-        timerLabel.textContent = formatTime(state.timeLeft)
-        if(state.timeLeft<=0){ clearInterval(state.timerId); endGame() }
-      },1000)
-    }
-    function formatTime(s){ const mm=Math.floor(s/60); const ss=s%60; return `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}` }
-
-    // Controls
-    startBtn.addEventListener('click', ()=>{
-      state.topic = topicSelect.value
-      state.level = levelSelect.value
-      state.total = 10
-      state.index = 0
-      state.score = 0
-      state.correct = 0
-      state.wrong = 0
-      updateProgress()
-      startTimer()
-      const q = generateQuestion(state.topic, state.level)
-      state.current = q
-      renderQuestion(q)
-    })
-
-    skipBtn.addEventListener('click', ()=>{
-      state.score -=1
-      explainEl.textContent = 'Soal dilewati.'
-      disableChoices()
-      setTimeout(()=> nextQuestion(),600)
-      updateProgress()
-    })
-
-    hintBtn.addEventListener('click', ()=>{
-      state.score -= 0.5
-      explainEl.textContent = 'Petunjuk: ' + (state.current? state.current.explain.split('.')[0] : 'Tidak ada soal aktif')
-      updateProgress()
-    })
-
-    resetScore.addEventListener('click', ()=>{ localStorage.removeItem('math-game-high'); loadHighscore(); alert('Highscore direset') })
-
-    // keyboard support
-    document.addEventListener('keydown', (e)=>{
-      if(e.key>='1' && e.key<='4'){ const idx = parseInt(e.key,10)-1; const btn = choicesArea.children[idx]; if(btn) btn.click() }
-      if(e.key===' '){ e.preventDefault(); startBtn.click() }
-    })
-
-    // init
-    loadHighscore(); updateProgress();
-
-  </script>
 </body>
 </html>
-
